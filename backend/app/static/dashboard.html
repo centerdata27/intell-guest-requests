@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InTell · Staff dashboard</title>
+<style>
+  :root { --ink:#1d1b18; --muted:#6f6a62; --line:#e4ded3; --bg:#f7f4ee; --card:#fff; --accent:#8a6a3b; --warn:#a23b2a; --ok:#2f6b4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:baseline; justify-content:space-between; padding:20px 28px; border-bottom:1px solid var(--line); background:#fff; flex-wrap:wrap; gap:8px; }
+  header h1 { margin:0; font-family:Georgia,serif; font-weight:400; font-size:24px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; padding:20px 28px 0; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; cursor:pointer; }
+  .stat.active { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .stat .n { font-size:26px; }
+  .stat .l { color:var(--muted); font-size:13px; }
+  .wrap { padding:20px 28px 40px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14px; }
+  th, td { text-align:left; padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:500; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; background:#fbf9f5; }
+  tr.emergency td { background:#fff3f0; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#efe7da; color:#5c4524; white-space:nowrap; }
+  .pill.emergency { background:#f7d5cd; color:#7a2416; }
+  .pill.high { background:#f6e3c4; color:#6b4410; }
+  .pill.human { background:#e3e7f4; color:#2c3a6b; }
+  .why { color:var(--muted); font-size:12px; margin-top:4px; }
+  select { font:inherit; font-size:13px; padding:4px 6px; border-radius:8px; border:1px solid var(--line); background:#fff; }
+  .empty { padding:40px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>InTell</h1><div class="sub">Guest requests, routed by department</div></div>
+  <div class="sub" id="health"></div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="wrap">
+  <table>
+    <thead><tr><th>Time</th><th>Room</th><th>Request</th><th>Department</th><th>Urgency</th><th>Ref</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<script>
+  const DEPTS = { all:'All open', it:'IT (Playbook)', housekeeping:'Housekeeping', engineering:'Engineering', front_desk:'Front desk' };
+  let filter = 'all', all = [];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  async function load() {
+    all = await (await fetch('/api/requests')).json();
+    render();
+  }
+  function render() {
+    const open = all.filter(r => r.status !== 'done');
+    document.getElementById('stats').innerHTML = Object.entries(DEPTS).map(([k, label]) => {
+      const n = k === 'all' ? open.length : open.filter(r => r.department === k).length;
+      return `<div class="stat ${filter===k?'active':''}" data-k="${k}"><div class="n">${n}</div><div class="l">${label}</div></div>`;
+    }).join('');
+    document.querySelectorAll('.stat').forEach(el => el.onclick = () => { filter = el.dataset.k; render(); });
+
+    const rows = (filter === 'all' ? all : all.filter(r => r.department === filter));
+    const tb = document.getElementById('rows');
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">No requests yet. Open the guest page and send one.</td></tr>`; return; }
+    tb.innerHTML = rows.map(r => `
+      <tr class="${r.urgency==='emergency'?'emergency':''}">
+        <td>${esc(new Date(r.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}))}</td>
+        <td>${esc(r.room || '—')}</td>
+        <td>${esc(r.message)}<div class="why">${esc(r.engine)} · ${esc(r.category)} · ${Math.round(r.confidence*100)}% · ${esc(r.reason)}</div></td>
+        <td>${esc(DEPTS[r.department])} ${r.needs_human ? '<span class="pill human">check</span>' : ''}</td>
+        <td><span class="pill ${esc(r.urgency)}">${esc(r.urgency)}</span></td>
+        <td>${esc(r.external_ref)}</td>
+        <td><select data-id="${esc(r.id)}">
+          ${['open','in_progress','done'].map(s => `<option value="${s}" ${r.status===s?'selected':''}>${s.replace('_',' ')}</option>`).join('')}
+        </select></td>
+      </tr>`).join('');
+    tb.querySelectorAll('select').forEach(sel => sel.onchange = async () => {
+      await fetch('/api/requests/' + sel.dataset.id, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status: sel.value}) });
+      load();
+    });
+  }
+  fetch('/api/health').then(r => r.json()).then(h => {
+    document.getElementById('health').textContent = `AI: ${h.ai_enabled ? 'on' : 'rules mode'} · Playbook: ${h.playbook_connected ? 'connected' : 'local queue'}`;
+  });
+  load(); setInterval(load, 5000);
+</script>
+</body>
+</html>
