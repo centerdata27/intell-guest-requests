@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InTell · The Halcyon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet five-star service, unhurried, exact, warm in both languages
+   IDEA: the in-room guest service a fine hotel hands you on your phone, and the ops console behind it
+   PICTURE: a lacquered phone with a live chat thread, framed by fine champagne linework, beside the routing card
+   COLOUR and TYPE: deep lacquer teal, champagne, stone white; coral only for emergencies; Cormorant Garamond + Jost
+   LAYOUT: dark hero band (phone + decision), stone band (operations console), slim footer */
+:root{color-scheme:light dark;
+  --lac:#0e2a2c;--lac2:#143639;--lac3:#1d4548;--champ:#cdb38a;--champ2:#e7d8bd;--pearl:#f4efe6;
+  --bg:light-dark(#f3f2ef,#0b1718);--ink:light-dark(#1a1d1f,#e9ecea);--mute:light-dark(#646a6d,#93a3a4);
+  --rule:light-dark(#dcd9d2,#22393a);--card:light-dark(#ffffff,#112325);--soft:light-dark(#eceae5,#0f1f21);
+  --teal:light-dark(#0e5a5e,#7cc5c9);--tealsoft:light-dark(#e2eeee,#14393b);
+  --red:light-dark(#b23a26,#ff8f78);--redsoft:light-dark(#fbe8e3,#3b1c15);--amb:light-dark(#86601a,#e6c27a);--ambsoft:light-dark(#f7eedb,#33290f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}
+/* hero */
+.hero{background:var(--lac);color:var(--pearl);position:relative;overflow:hidden}
+.hero .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative}
+.mark{display:flex;align-items:center;gap:12px}
+.mono{width:44px;height:44px;border:1px solid var(--champ);border-radius:50%;display:grid;place-items:center;font:500 22px "Cormorant Garamond",serif;color:var(--champ)}
+.mark b{display:block;font:500 20px/1.1 "Cormorant Garamond",serif;letter-spacing:.04em}
+.mark span{font-size:13px;color:var(--champ2)}
+.toplinks{display:flex;gap:8px;flex-wrap:wrap}.toplinks a{font-size:14px;color:var(--champ2);text-decoration:none;border:1px solid rgba(205,179,138,.45);border-radius:999px;padding:8px 16px;min-height:40px}.toplinks a:hover{background:rgba(205,179,138,.12)}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px) minmax(0,1fr);grid-template-areas:"intro phone dec" "samples phone dec";gap:clamp(20px,3vw,44px);align-items:center;margin-top:clamp(24px,3vw,40px);position:relative}
+.intro{grid-area:intro;align-self:end}.samples{grid-area:samples;align-self:start}.phone{grid-area:phone}.dec{grid-area:dec}
+.intro p.lead{margin:0}
+@media(max-width:1060px){.herogrid{grid-template-columns:minmax(0,390px) minmax(0,1fr);grid-template-areas:"intro intro" "phone dec" "samples samples"}}
+@media(max-width:760px){.herogrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "phone" "samples" "dec"}.phone{margin:0 auto}.screen{height:600px}}
+h1{font:400 clamp(34px,4.2vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 14px;text-wrap:balance;color:#fff}
+h1 em{font-style:italic;color:var(--champ2)}
+.intro p{color:#c9d3d1;margin:0 0 18px;max-width:46ch}
+.hero .small{font-size:13px;color:#9fb1af}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border:1px solid rgba(205,179,138,.45);background:transparent;color:var(--pearl);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{background:rgba(205,179,138,.12)}
+.chip.em{border-color:#ff8f78;color:#ffc2b4}
+.chipsLabel{font-size:12px;color:var(--champ2);margin:0 0 8px;font-weight:400}
+/* phone */
+.phone{width:100%;max-width:390px;background:#0a1d1f;border-radius:46px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55),inset 0 0 0 1px rgba(205,179,138,.35)}
+.screen{background:var(--pearl);color:#1a1d1f;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;height:680px}
+.status{display:flex;justify-content:space-between;padding:12px 26px 0;font-size:13px;font-weight:500}
+.island{width:96px;height:26px;background:#0a1d1f;border-radius:20px;margin:-4px auto 0}
+.appbar{padding:12px 20px 14px;background:var(--lac);color:var(--pearl);display:flex;align-items:center;gap:12px;margin-top:8px}
+.appbar .mono{width:36px;height:36px;font-size:18px}
+.appbar b{display:block;font:500 17px/1.1 "Cormorant Garamond",serif}
+.appbar span{font-size:12px;color:var(--champ2)}
+.appbar .live{margin-left:auto;font-size:11px;color:#9fe0c9;display:flex;align-items:center;gap:6px}
+.appbar .live:before{content:"";width:7px;height:7px;border-radius:50%;background:#6fd3ad}
+.thread{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.welcome{text-align:center;padding:6px 8px 10px}
+.welcome .g{font:400 26px/1.15 "Cormorant Garamond",serif}
+.welcome p{margin:4px 0 0;font-size:14px;color:#646a6d}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.tile{background:#fff;border:1px solid #e6e0d4;border-radius:14px;padding:10px 4px 8px;font-size:11px;color:#2c3133;cursor:pointer;display:grid;justify-items:center;gap:5px;min-height:64px}
+.tile svg{width:22px;height:22px;stroke:var(--lac3);fill:none;stroke-width:1.4}
+.tile:hover{border-color:var(--champ)}
+.msg{max-width:82%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.45;animation:in .3s ease-out}
+.msg.g{align-self:flex-end;background:var(--lac2);color:#fff;border-bottom-right-radius:6px}
+.msg.h{align-self:flex-start;background:#fff;border:1px solid #e6e0d4;border-bottom-left-radius:6px}
+.msg.h.em{background:#fbe8e3;border-color:#e7a594}
+.msg small{display:block;font-size:11px;color:#8a8f91;margin-top:4px}
+.typing{align-self:flex-start;background:#fff;border:1px solid #e6e0d4;border-radius:18px;padding:11px 14px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#a9a39a;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.composer{padding:10px 12px 14px;border-top:1px solid #e6e0d4;background:#fbf8f2}
+.room{font-size:12px;color:#646a6d;display:flex;align-items:center;gap:6px;margin:0 4px 8px}
+.room input{width:64px;border:1px solid #e0d9cc;border-radius:8px;padding:3px 7px;font:inherit;font-size:13px;background:#fff;color:#1a1d1f}
+.cbox{display:flex;gap:8px;align-items:flex-end}
+.cbox textarea{flex:1;border:1px solid #e0d9cc;border-radius:20px;padding:10px 14px;font:inherit;font-size:16px;resize:none;height:44px;max-height:110px;background:#fff;color:#1a1d1f}
+.sendb{width:44px;height:44px;border-radius:50%;border:0;background:var(--lac);color:var(--champ);display:grid;place-items:center;cursor:pointer;flex:none}
+.sendb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.err{color:#b23a26;font-size:12px;min-height:16px;margin:4px 6px 0}
+.sos{font-size:11px;color:#8a8f91;text-align:center;margin-top:2px}
+:focus-visible{outline:2px solid var(--champ);outline-offset:2px}
+/* decision */
+.decision{background:rgba(255,255,255,.04);border:1px solid rgba(205,179,138,.35);border-radius:20px;padding:22px}
+.decision.em{border-color:#ff8f78;background:rgba(255,143,120,.08)}
+.dlabel{font-size:12px;color:var(--champ2);margin-bottom:10px;display:flex;justify-content:space-between}
+.dept{font:400 32px/1.05 "Cormorant Garamond",serif;color:#fff;margin:0 0 6px}
+.quote{color:#c9d3d1;font-size:15px;margin:0 0 16px;font-style:italic}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{border-top:1px solid rgba(205,179,138,.3);padding-top:8px}
+.fact b{display:block;font-size:12px;font-weight:400;color:#9fb1af}
+.fact span{color:#fff;font-weight:400;white-space:nowrap}
+.bar{height:3px;background:rgba(255,255,255,.12);margin-top:7px;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--champ);transition:width .6s}
+.why{font-size:14px;color:#c9d3d1;margin-top:16px;padding-top:12px;border-top:1px solid rgba(205,179,138,.3)}
+.pill{display:inline-block;font-size:12px;font-weight:400;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--tealsoft);color:var(--teal)}
+.pill.emergency{background:var(--redsoft);color:var(--red)}.pill.high,.pill.check{background:var(--ambsoft);color:var(--amb)}
+.hero .pill{background:rgba(205,179,138,.16);color:var(--champ2)}
+.hero .pill.emergency{background:rgba(255,143,120,.18);color:#ffc2b4}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.empty{color:var(--mute);font-size:14px}
+.hero .empty{color:#9fb1af}
+/* ops console */
+.ops h2{font:400 clamp(28px,3vw,38px)/1.1 "Cormorant Garamond",serif;margin:0}
+.opshead{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.opshead p{margin:4px 0 0;color:var(--mute)}
+.kpis{display:flex;gap:26px;flex-wrap:wrap}
+.kpi b{display:block;font:400 30px/1 "Cormorant Garamond",serif}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi.em b{color:var(--red)}
+.reset{min-height:40px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;font-size:14px;cursor:pointer}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1060px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.board{grid-template-columns:minmax(0,1fr)}}
+.lane{background:var(--soft);border-radius:18px;padding:14px;min-height:220px;transition:box-shadow .3s}
+.lane.flash{box-shadow:inset 0 0 0 2px var(--champ)}
+.lanehead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lanehead svg{width:20px;height:20px;stroke:var(--teal);fill:none;stroke-width:1.5}
+.lanehead b{font-weight:500;font-size:15px}
+.lanehead .n{margin-left:auto;font:400 22px/1 "Cormorant Garamond",serif;color:var(--teal)}
+.lanehead small{display:block;font-size:12px;color:var(--mute);font-weight:300}
+.ticket{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px;margin-bottom:9px;font-size:14px;animation:in .35s ease-out}
+.ticket.em{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.ticket.done{opacity:.5}.ticket.done .t{text-decoration:line-through}
+.trow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-bottom:5px}
+.t{font-weight:400}
+.tmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+.tbtn{margin-left:auto;min-height:32px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:2px 12px;font-size:12px;cursor:pointer}
+.tbtn:hover{border-color:var(--teal)}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="band hero">
+  <svg class="lines" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 800">
+    <g fill="none" stroke="#cdb38a" stroke-width=".6" opacity=".35">
+      <circle cx="600" cy="430" r="250"/><circle cx="600" cy="430" r="330"/><circle cx="600" cy="430" r="420"/>
+      <path d="M0 640 C300 560 900 560 1200 640"/><path d="M0 700 C300 620 900 620 1200 700"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <div class="top">
+      <div class="mark"><div class="mono">H</div><div><b>THE HALCYON</b><span>New York · Guest Services</span></div></div>
+      <nav class="toplinks"><a href="how-it-works.html">How it works</a><a href="https://github.com/centerdata27/intell-guest-requests">GitHub</a></nav>
+    </div>
+    <div class="herogrid">
+      <div class="intro">
+        <h1>Ask for anything. <em>We'll take it from here.</em></h1>
+        <p class="lead">Guests write to the hotel in their own words, in English or Spanish. InTell reads each message, opens a ticket with the right team and replies in seconds.</p>
+      </div>
+      <div class="samples">
+        <div class="chipsLabel">Send a sample guest message</div>
+        <div class="chips" id="chips"></div>
+        <p class="small" style="margin-top:18px">The Halcyon is a made-up hotel for this demo. Routing runs in your browser with the same rules as the InTell backend.</p>
+      </div>
+
+      <div class="phone" aria-label="Guest phone">
+        <div class="screen">
+          <div class="status"><span id="clock">9:41</span><span>5G ▮▮▮</span></div>
+          <div class="island"></div>
+          <div class="appbar"><div class="mono">H</div><div><b>The Halcyon</b><span>Guest Services</span></div><div class="live">Online now</div></div>
+          <div class="thread" id="thread">
+            <div class="welcome">
+              <div class="g" id="greet">Good evening</div>
+              <p>How may we help during your stay?</p>
+              <div class="tiles" id="tiles"></div>
+            </div>
+          </div>
+          <div class="composer">
+            <div class="room">Room <input id="room" value="1204" maxlength="6" inputmode="numeric" aria-label="Room number"></div>
+            <div class="cbox">
+              <label for="msg" style="position:absolute;left:-9999px">Message</label>
+              <textarea id="msg" placeholder="Write to us…" rows="1"></textarea>
+              <button class="sendb" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="err" id="err" role="alert"></div>
+            <div class="sos">In an emergency, dial 0 or call 911</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dec">
+        <div class="decision" id="decision"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band ops">
+  <div class="wrap">
+    <div class="opshead">
+      <div><h2>Operations console</h2><p>Every request, routed to the team that owns it.</p></div>
+      <div class="kpis" id="kpis"></div>
+      <button class="reset" id="reset">Reset demo</button>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:22px"><div class="wrap">
+  <span>InTell by Kevin Delacruz · guest request routing for hotels · sample data only</span>
+  <span><a href="how-it-works.html" style="color:inherit">How it works</a> · <a href="https://github.com/centerdata27/intell-guest-requests" style="color:inherit">Source on GitHub</a></span>
+</div></footer>
+
+<script>
+{
+const RULES = {"E": ["fire", "smoke", "smell gas", "gas leak", "medical", "ambulance", "heart attack", "can't breathe", "cant breathe", "not breathing", "unconscious", "bleeding", "flood", "flooding", "intruder", "someone broke in", "call 911", "emergency", "fuego", "incendio", "humo", "fuga de gas", "ambulancia", "no puede respirar", "no puedo respirar", "inconsciente", "sangrando", "inundacion", "emergencia", "ayuda urgente"], "R": {"it": [["tv", ["tv", "television", "remote", "channel", "netflix", "chromecast", "screen", "hdmi", "streaming", "television", "tele", "control remoto", "canal"]], ["wifi", ["wifi", "wi-fi", "internet", "network", "connect", "password", "ethernet", "signal", "red", "conexion", "contrasena"]], ["phone", ["phone", "telephone", "voicemail", "dial", "telefono"]], ["device", ["tablet", "ipad", "printer", "print", "bluetooth", "speaker", "charger", "usb", "laptop", "keycard reader", "impresora", "cargador", "imprimir", "altavoz"]]], "housekeeping": [["linens", ["towel", "towels", "sheets", "pillow", "pillows", "blanket", "robe", "slippers", "toalla", "toallas", "sabanas", "almohada", "almohadas", "manta", "cobija", "bata"]], ["amenities", ["toothbrush", "toothpaste", "shampoo", "soap", "toilet paper", "tissues", "razor", "conditioner", "lotion", "cepillo", "pasta de dientes", "champu", "jabon", "papel higienico"]], ["cleaning", ["clean", "cleaning", "dirty", "trash", "garbage", "vacuum", "turndown", "make up the room", "stain", "limpiar", "limpieza", "sucio", "sucia", "basura"]], ["laundry", ["laundry", "dry cleaning", "iron", "ironing", "pressing", "pressed", "press my", "steam", "lavanderia", "planchar", "plancha"]]], "engineering": [["hvac", ["ac", "a/c", "air conditioning", "air conditioner", "heat", "heater", "heating", "thermostat", "too hot", "too cold", "freezing", "aire acondicionado", "calefaccion", "termostato", "mucho calor", "mucho frio"]], ["plumbing", ["leak", "leaking", "toilet", "clogged", "drain", "shower", "faucet", "sink", "water pressure", "hot water", "bathtub", "fuga", "inodoro", "ducha", "lavabo", "agua caliente", "tapado"]], ["electrical", ["light", "lights", "lamp", "bulb", "outlet", "power", "socket", "electricity", "luz", "luces", "lampara", "enchufe", "electricidad"]], ["room_repair", ["door", "lock", "window", "curtain", "curtains", "stuck", "blinds", "safe", "minibar fridge", "fridge", "broken", "noise", "noisy", "puerta", "cerradura", "ventana", "cortina", "caja fuerte", "roto", "rota", "ruido", "nevera"]]], "front_desk": [["billing", ["bill", "invoice", "charge", "charged", "receipt", "payment", "refund", "folio", "factura", "cobro", "cargo", "recibo", "pago"]], ["checkout", ["check out", "checkout", "late checkout", "check in", "check-in", "extend", "extra night", "salida", "extender", "noche extra"]], ["concierge", ["restaurant", "reservation", "taxi", "car", "tickets", "spa", "recommend", "recommendation", "directions", "airport", "tour", "dinner", "restaurante", "reserva", "aeropuerto", "recomendacion", "cena"]], ["dining", ["room service", "breakfast", "food", "menu", "order", "coffee", "wine", "hungry", "desayuno", "comida", "servicio a la habitacion", "cafe", "pedir"]], ["keys", ["key", "keycard", "locked out", "room key", "llave", "tarjeta"]]]}, "HI": ["urgent", "asap", "right now", "immediately", "locked out", "no hot water", "won't stop", "overflowing", "urgente", "ahora mismo", "inmediatamente"], "LO": ["whenever", "no rush", "tomorrow", "later", "when you can", "cuando puedan", "manana", "sin prisa"], "D": {"it": "IT (Playbook)", "housekeeping": "Housekeeping", "engineering": "Engineering", "front_desk": "Front desk"}}
+;
+const SPANISH = ["por favor","gracias","necesito","no funciona","habitacion","hola","quiero","puede","esta","mas","toallas","hay","el","los","las","del","mi","tengo","pueden"];
+const ETA = {it:20,housekeeping:15,engineering:25,front_desk:10};
+const LANES = {
+  it:{name:"In-room technology",sub:"Playbook · IT",icon:'<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/>'},
+  housekeeping:{name:"Housekeeping",sub:"Linens & amenities",icon:'<path d="M4 18h16M6 18c0-4 2.7-7 6-7s6 3 6 7M12 11V7M10 7h4"/>'},
+  engineering:{name:"Engineering",sub:"Climate & repairs",icon:'<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5L15 12l-3-3z"/>'},
+  front_desk:{name:"Front desk",sub:"Concierge & billing",icon:'<path d="M5 18h14M6 18a6 6 0 0 1 12 0M12 9V7M10.5 7h3"/>'}
+};
+const TILES = [
+  ["Towels","Could we have two more towels, please?",'<path d="M6 4h12v16H6zM6 9h12"/>'],
+  ["Tech","The TV won't turn on",'<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8"/>'],
+  ["Climate","The room is too warm and the thermostat isn't helping",'<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/>'],
+  ["Concierge","Could you book us a dinner reservation for 8pm?",'<path d="M5 18h14M6 18a6 6 0 0 1 12 0M12 9V7"/>']
+];
+const EXAMPLES = [
+  ["What's the wifi password?",0],["Toilet is clogged, urgent",0],["Can I get a late checkout tomorrow?",0],
+  ["Need extra pillows and a blanket",0],["La tele no funciona",0],["Necesito más toallas por favor",0],
+  ["hi, quick question",0],["I smell smoke in the hallway",1],["Hay humo en mi habitación",1]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = t => t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const has = (t, term) => new RegExp("(?<![a-z0-9])" + reEsc(norm(term)) + "(?![a-z0-9])").test(t);
+
+function lang(msg){ const t = norm(msg); return (SPANISH.some(m => has(t, m)) || /[ñ¿¡]/.test(msg)) ? "es" : "en"; }
+function urgencyOf(t){ if (RULES.HI.some(x => has(t, x))) return "high"; if (RULES.LO.some(x => has(t, x))) return "low"; return "normal"; }
+
+function route(msg){
+  const t = norm(msg), language = lang(msg);
+  const em = RULES.E.find(x => has(t, x));
+  if (em) return {department:"front_desk",category:"emergency",urgency:"emergency",confidence:1,engine:"emergency",needs_human:true,language,
+    reason:`Emergency phrase "${em}" found. Duty manager and security alerted at once, before any AI step.`};
+  const scores = [];
+  for (const [dept, cats] of Object.entries(RULES.R))
+    for (const [cat, words] of cats) {
+      const s = words.filter(w => has(t, w)).reduce((a, w) => a + w.split(" ").length, 0);
+      if (s) scores.push({dept, cat, s});
+    }
+  const urgency = urgencyOf(t);
+  if (!scores.length) return {department:"front_desk",category:"general",urgency,confidence:.3,engine:"rules",needs_human:true,language,
+    reason:"No clear request yet, so a front desk agent will read it and reply personally."};
+  scores.sort((a, b) => b.s - a.s);
+  const best = scores[0], runner = scores[1]?.s || 0, total = scores.reduce((a, x) => a + x.s, 0);
+  const confidence = Math.round(Math.min(.95, .5 + .45 * best.s / total - (best.s === runner ? .15 : 0)) * 100) / 100;
+  const d = {department:best.dept,category:best.cat,urgency,confidence,engine:"rules",needs_human:false,language,reason:`Matched ${best.cat.replace("_"," ")} requests.`};
+  if (confidence < .6 && d.department !== "front_desk") { d.needs_human = true; d.reason += " Low confidence, so the front desk confirms first."; }
+  if (d.department === "it") d.reason += " Opened as a Playbook ticket for IT.";
+  return d;
+}
+
+function reply(d, room){
+  const es = d.language === "es", eta = ETA[d.department];
+  const team = {it:["our technology team","nuestro equipo de tecnología"],housekeeping:["housekeeping","el equipo de limpieza"],engineering:["our engineering team","nuestro equipo de mantenimiento"],front_desk:["the front desk","recepción"]}[d.department][es ? 1 : 0];
+  if (d.urgency === "emergency") return es ? "Hemos alertado a nuestro equipo de inmediato y van en camino. Si está en peligro, llame al 911 o marque 0." : "We've alerted our team and someone is on the way now. If you are in danger, please call 911 or dial 0.";
+  if (d.needs_human) return es ? "Gracias por escribirnos. Un agente de recepción le responderá en un momento." : "Thank you for reaching out. A member of our front desk team will reply personally in just a moment.";
+  return es ? `Con gusto. Hemos avisado a ${team} y llegarán a la habitación ${room} en unos ${eta} minutos.` : `Of course. We've let ${team} know, and they'll be at room ${room} in about ${eta} minutes.`;
+}
+const refFor = d => (d.department === "it" ? "PB-" : d.department.slice(0,3).toUpperCase() + "-") + Math.random().toString(16).slice(2,7).toUpperCase();
+const ago = d => { const m = Math.round((Date.now() - d) / 60000); return m < 1 ? "just now" : m + " min ago"; };
+
+let tickets = [], last = null;
+
+function submit(msg, room, at){
+  const d = route(msg);
+  const tk = {id: refFor(d), msg, room, d, done:false, at: at || Date.now()};
+  tickets.unshift(tk); last = tk;
+  return tk;
+}
+
+function renderDecision(){
+  const box = $("decision");
+  if (!last) { box.className = "decision"; box.innerHTML = '<div class="empty">Send a message to see how InTell routes it.</div>'; return; }
+  const {d} = last, em = d.urgency === "emergency";
+  box.className = "decision" + (em ? " em" : "");
+  box.innerHTML = `
+    <div class="dlabel"><span>Routing decision</span><span>${esc(last.id)}</span></div>
+    <div class="dept">${esc(LANES[d.department].name)}</div>
+    <div class="pills"><span class="pill ${esc(d.urgency)}">${esc(d.urgency)}</span>${d.needs_human ? '<span class="pill check">agent reviews</span>' : ""}</div>
+    <div class="quote">“${esc(last.msg)}”</div>
+    <div class="facts">
+      <div class="fact"><b>Room</b><span>${esc(last.room || "Not given")}</span></div>
+      <div class="fact"><b>Language</b><span>${d.language === "es" ? "Spanish" : "English"}</span></div>
+      <div class="fact"><b>Category</b><span>${esc(d.category.replace("_"," "))}</span></div>
+      <div class="fact"><b>Confidence ${Math.round(d.confidence*100)}%</b><div class="bar"><i style="width:${d.confidence*100}%"></i></div></div>
+    </div>
+    <div class="why">${esc(d.reason)}</div>`;
+}
+
+function renderBoard(flash){
+  const open = tickets.filter(t => !t.done);
+  $("kpis").innerHTML = `<div class="kpi"><b>${open.length}</b><span>Open requests</span></div>
+    <div class="kpi"><b>${tickets.filter(t => t.done).length}</b><span>Completed</span></div>
+    <div class="kpi ${open.some(t => t.d.urgency === "emergency") ? "em" : ""}"><b>${open.filter(t => t.d.urgency === "emergency").length}</b><span>Emergencies</span></div>`;
+  $("board").innerHTML = Object.entries(LANES).map(([k, L]) => {
+    const list = tickets.filter(t => t.d.department === k), n = list.filter(t => !t.done).length;
+    return `<div class="lane ${flash === k ? "flash" : ""}">
+      <div class="lanehead"><svg viewBox="0 0 24 24" aria-hidden="true">${L.icon}</svg><div><b>${L.name}</b><small>${L.sub}</small></div><span class="n">${n}</span></div>
+      ${list.length ? list.map(t => `<div class="ticket ${t.d.urgency === "emergency" ? "em" : ""} ${t.done ? "done" : ""}">
+        <div class="trow"><span>Room ${esc(t.room || "?")} · ${esc(t.id)}</span><span>${ago(t.at)}</span></div>
+        <div class="t">${esc(t.msg)}</div>
+        <div class="tmeta"><span class="pill ${esc(t.d.urgency)}">${esc(t.d.urgency)}</span>${t.d.language === "es" ? '<span class="pill">ES</span>' : ""}
+        <button class="tbtn" data-id="${esc(t.id)}">${t.done ? "Reopen" : "Mark done"}</button></div></div>`).join("") : '<div class="empty">All clear</div>'}
+    </div>`;
+  }).join("");
+  if (flash) setTimeout(() => document.querySelector(".lane.flash")?.classList.remove("flash"), 1000);
+}
+
+function bubble(cls, text, sub){
+  const b = document.createElement("div"); b.className = "msg " + cls; b.textContent = text;
+  if (sub) { const s = document.createElement("small"); s.textContent = sub; b.appendChild(s); }
+  $("thread").appendChild(b); $("thread").scrollTop = $("thread").scrollHeight; return b;
+}
+
+let busy = false;
+function send(){
+  if (busy) return;
+  const msg = $("msg").value.trim(), room = $("room").value.trim() || "?";
+  if (!msg) { $("err").textContent = "Please write your request first."; $("msg").focus(); return; }
+  busy = true; $("msg").value = ""; $("err").textContent = "";
+  bubble("g", msg);
+  const tk = submit(msg, room);
+  renderDecision(); renderBoard(tk.d.department);
+  const typing = document.createElement("div"); typing.className = "typing"; typing.innerHTML = "<i></i><i></i><i></i>";
+  $("thread").appendChild(typing); $("thread").scrollTop = $("thread").scrollHeight;
+  setTimeout(() => {
+    typing.remove();
+    bubble("h" + (tk.d.urgency === "emergency" ? " em" : ""), reply(tk.d, room), "The Halcyon · Ref " + tk.id);
+    busy = false;
+  }, tk.d.urgency === "emergency" ? 350 : 900);
+}
+function fill(text){ $("msg").value = text; send(); }
+
+$("tiles").innerHTML = TILES.map(([l, , ic], i) => `<button class="tile" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join("");
+$("tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) fill(TILES[t.dataset.i][1]); });
+$("chips").innerHTML = EXAMPLES.map(([m, em], i) => `<button class="chip ${em ? "em" : ""}" data-i="${i}">${esc(m)}</button>`).join("");
+$("chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) fill(EXAMPLES[c.dataset.i][0]); });
+$("send").addEventListener("click", send);
+$("msg").addEventListener("input", () => $("err").textContent = "");
+$("msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+$("board").addEventListener("click", e => { const b = e.target.closest(".tbtn"); if (!b) return; const t = tickets.find(x => x.id === b.dataset.id); if (t) { t.done = !t.done; renderBoard(); } });
+$("reset").addEventListener("click", () => { seed(); });
+
+const now = new Date(), h = now.getHours();
+$("greet").textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+$("clock").textContent = now.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}).replace(/\s?[AP]M/i, "");
+setInterval(() => renderBoard(), 60000);
+
+function seed(){
+  tickets = []; last = null;
+  [...$("thread").querySelectorAll(".msg,.typing")].forEach(n => n.remove());
+  const t = Date.now();
+  [["The bedside lamp bulb is out","908",t-34*60000],["Could you book us a dinner reservation for 8pm?","1511",t-21*60000],
+   ["Need extra pillows and a blanket","702",t-12*60000],["The TV remote isn't working","1204",t-2*60000]]
+    .forEach(([m, r, at]) => submit(m, r, at));
+  tickets[3].done = true; last = tickets[0];
+  bubble("g", last.msg); bubble("h", reply(last.d, last.room), "The Halcyon · Ref " + last.id);
+  renderDecision(); renderBoard();
+}
+seed();
+}
+</script>
+</body>
+</html>
