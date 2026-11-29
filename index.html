@@ -33,7 +33,7 @@ button{font-family:inherit}
 .mono{width:44px;height:44px;border:1px solid var(--champ);border-radius:50%;display:grid;place-items:center;font:500 22px "Cormorant Garamond",serif;color:var(--champ)}
 .mark b{display:block;font:500 20px/1.1 "Cormorant Garamond",serif;letter-spacing:.04em}
 .mark span{font-size:13px;color:var(--champ2)}
-.toplinks{display:flex;gap:8px;flex-wrap:wrap}.toplinks a{font-size:14px;color:var(--champ2);text-decoration:none;border:1px solid rgba(205,179,138,.45);border-radius:999px;padding:8px 16px;min-height:40px}.toplinks a:hover{background:rgba(205,179,138,.12)}
+.toplinks{display:flex;gap:8px;flex-wrap:wrap}.toplinks a{font-size:14px;color:var(--champ2);text-decoration:none;border:1px solid rgba(205,179,138,.45);border-radius:999px;padding:8px 16px;min-height:40px}.toplinks a:hover{background:rgba(205,179,138,.12)}.toplinks a.pb{background:var(--champ);color:var(--lac);border-color:var(--champ);font-weight:500}.toplinks a.pb:hover{background:var(--champ2)}
 .herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px) minmax(0,1fr);grid-template-areas:"intro phone dec" "samples phone dec";gap:clamp(20px,3vw,44px);align-items:center;margin-top:clamp(24px,3vw,40px);position:relative}
 .intro{grid-area:intro;align-self:end}.samples{grid-area:samples;align-self:start}.phone{grid-area:phone}.dec{grid-area:dec}
 .intro p.lead{margin:0}
@@ -123,7 +123,7 @@ h1 em{font-style:italic;color:var(--champ2)}
 .lanehead svg{width:20px;height:20px;stroke:var(--teal);fill:none;stroke-width:1.5}
 .lanehead b{font-weight:500;font-size:15px}
 .lanehead .n{margin-left:auto;font:400 22px/1 "Cormorant Garamond",serif;color:var(--teal)}
-.lanehead small{display:block;font-size:12px;color:var(--mute);font-weight:300}
+.lanehead small{display:block;font-size:12px;color:var(--mute);font-weight:300}.pblink{display:inline-block;font-size:12px;color:var(--teal);font-weight:500;margin-top:2px;text-decoration:underline}
 .ticket{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px;margin-bottom:9px;font-size:14px;animation:in .35s ease-out}
 .ticket.em{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
 .ticket.done{opacity:.5}.ticket.done .t{text-decoration:line-through}
@@ -150,7 +150,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div class="wrap">
     <div class="top">
       <div class="mark"><div class="mono">H</div><div><b>THE HALCYON</b><span>New York · Guest Services</span></div></div>
-      <nav class="toplinks"><a href="how-it-works.html">How it works</a><a href="https://github.com/centerdata27/intell-guest-requests">GitHub</a></nav>
+      <nav class="toplinks"><a href="https://centerdata27.github.io/playbook-service-desk/" target="_top" class="pb">Playbook IT desk ↗</a><a href="how-it-works.html">How it works</a><a href="https://github.com/centerdata27/intell-guest-requests">GitHub</a></nav>
     </div>
     <div class="herogrid">
       <div class="intro">
@@ -160,7 +160,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div class="samples">
         <div class="chipsLabel">Send a sample guest message</div>
         <div class="chips" id="chips"></div>
-        <p class="small" style="margin-top:18px">The Halcyon is a made-up hotel for this demo. Routing runs in your browser with the same rules as the InTell backend.</p>
+        <p class="small" style="margin-top:18px">IT requests open a ticket in <a href="https://centerdata27.github.io/playbook-service-desk/" target="_top" style="color:var(--champ2)">Playbook</a>, the companion IT service desk. The Halcyon is a made-up hotel for this demo. Routing runs in your browser with the same rules as the InTell backend.</p>
       </div>
 
       <div class="phone" aria-label="Guest phone">
@@ -208,7 +208,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <footer class="band" style="padding-block:22px"><div class="wrap">
   <span>InTell by Kevin Delacruz · guest request routing for hotels · sample data only</span>
-  <span><a href="how-it-works.html" style="color:inherit">How it works</a> · <a href="https://github.com/centerdata27/intell-guest-requests" style="color:inherit">Source on GitHub</a></span>
+  <span><a href="https://centerdata27.github.io/playbook-service-desk/" target="_top" style="color:inherit">Companion: Playbook IT desk</a> · <a href="how-it-works.html" style="color:inherit">How it works</a> · <a href="https://github.com/centerdata27/intell-guest-requests" style="color:inherit">Source on GitHub</a></span>
 </div></footer>
 
 <script>
@@ -218,7 +218,7 @@ const RULES = {"E": ["fire", "smoke", "smell gas", "gas leak", "medical", "ambul
 const SPANISH = ["por favor","gracias","necesito","no funciona","habitacion","hola","quiero","puede","esta","mas","toallas","hay","el","los","las","del","mi","tengo","pueden"];
 const ETA = {it:20,housekeeping:15,engineering:25,front_desk:10};
 const LANES = {
-  it:{name:"In-room technology",sub:"Playbook · IT",icon:'<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/>'},
+  it:{name:"In-room technology",sub:"Playbook · IT",link:"https://centerdata27.github.io/playbook-service-desk/",icon:'<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/>'},
   housekeeping:{name:"Housekeeping",sub:"Linens & amenities",icon:'<path d="M4 18h16M6 18c0-4 2.7-7 6-7s6 3 6 7M12 11V7M10 7h4"/>'},
   engineering:{name:"Engineering",sub:"Climate & repairs",icon:'<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5L15 12l-3-3z"/>'},
   front_desk:{name:"Front desk",sub:"Concierge & billing",icon:'<path d="M5 18h14M6 18a6 6 0 0 1 12 0M12 9V7M10.5 7h3"/>'}
@@ -312,7 +312,7 @@ function renderBoard(flash){
   $("board").innerHTML = Object.entries(LANES).map(([k, L]) => {
     const list = tickets.filter(t => t.d.department === k), n = list.filter(t => !t.done).length;
     return `<div class="lane ${flash === k ? "flash" : ""}">
-      <div class="lanehead"><svg viewBox="0 0 24 24" aria-hidden="true">${L.icon}</svg><div><b>${L.name}</b><small>${L.sub}</small></div><span class="n">${n}</span></div>
+      <div class="lanehead"><svg viewBox="0 0 24 24" aria-hidden="true">${L.icon}</svg><div><b>${L.name}</b><small>${L.sub}</small>${L.link ? `<a class="pblink" href="${L.link}" target="_top">Open Playbook →</a>` : ""}</div><span class="n">${n}</span></div>
       ${list.length ? list.map(t => `<div class="ticket ${t.d.urgency === "emergency" ? "em" : ""} ${t.done ? "done" : ""}">
         <div class="trow"><span>Room ${esc(t.room || "?")} · ${esc(t.id)}</span><span>${ago(t.at)}</span></div>
         <div class="t">${esc(t.msg)}</div>
