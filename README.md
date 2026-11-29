@@ -6,6 +6,8 @@
 
 **Companion project:** [Playbook](https://github.com/centerdata27/playbook-service-desk), the AI-assisted IT service desk that InTell sends IT requests to
 
+**Integration hub:** [Switchboard](https://github.com/centerdata27/switchboard-hotel-integrations) feeds InTell from the hotel's existing systems (PMS, work orders, devices), with duplicates already merged
+
 Guests type anything ("the TV won't turn on", "necesito más toallas", "I smell smoke in the hallway") and InTell sends it to the right team. It checks for emergencies first, uses AI with a keyword backup to pick the department, urgency and language, asks a person when it isn't sure, and drops the request into the system that team already uses. Then it replies to the guest in their own language.
 
 I built it from my work in hotel and hospital IT. Guest requests reach the hotel through phone calls, texts, front desk visits and emails, and someone has to work out who should handle each one. InTell does that step automatically and keeps a record of every request.
