@@ -132,6 +132,11 @@ h1 em{font-style:italic;color:var(--champ2)}
 .tmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
 .tbtn{margin-left:auto;min-height:32px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:2px 12px;font-size:12px;cursor:pointer}
 .tbtn:hover{border-color:var(--teal)}
+.pill.via{background:transparent;border:1px solid var(--rule);color:var(--mute)}
+.fixnote{font-size:12px;color:var(--teal);margin-top:6px}
+.linkd{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.linkd .dot{width:8px;height:8px;border-radius:50%;background:#2f9e6e}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--teal);text-decoration:underline;cursor:pointer;min-height:24px}
 footer{border-top:1px solid var(--rule);color:var(--mute);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -198,7 +203,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <section class="band ops">
   <div class="wrap">
     <div class="opshead">
-      <div><h2>Operations console</h2><p>Every request, routed to the team that owns it.</p></div>
+      <div><h2>Operations console</h2><p>Every request, routed to the team that owns it.</p><p class="linkd"><span class="dot" aria-hidden="true"></span><span id="linkd">Linked with Playbook and Switchboard</span> · <button class="linkbtn" id="clearLinked" type="button">Clear linked demo data</button></p></div>
       <div class="kpis" id="kpis"></div>
       <button class="reset" id="reset">Reset demo</button>
     </div>
@@ -278,10 +283,44 @@ const ago = d => { const m = Math.round((Date.now() - d) / 60000); return m < 1 
 
 let tickets = [], last = null;
 
-function submit(msg, room, at){
+// Halcyon bus: shared with Playbook and Switchboard (same origin, localStorage)
+const HB = {key:"halcyon_bus_v1", read(){ try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch(e){ return []; } },
+  emit(type, from, data){ const ev = {id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), type, from, at: Date.now(), data}; const all = this.read(); all.push(ev); try { localStorage.setItem(this.key, JSON.stringify(all.slice(-400))); } catch(e){} return ev; },
+  on(f){ window.addEventListener("storage", e => { if (e.key === this.key || e.key === null) f(); }); }};
+const PRI_URG = {P1:"high", P2:"high", P3:"normal", P4:"low"};
+let seen = new Set();
+function resolvedMsg(t){
+  const fix = t.fix ? String(t.fix).replace(/^Followed the suggested fix:\s*/, "").slice(0, 110) : "";
+  return t.d.language === "es" ? `Buenas noticias: su solicitud “${t.msg}” ya está resuelta.${fix ? " Nota del equipo de tecnología: " + fix : ""}`
+    : `Good news: your request “${t.msg}” has been taken care of.${fix ? " Note from our technology team: " + fix : ""}`;
+}
+function busIn(live){
+  let changed = false;
+  for (const ev of HB.read()) {
+    if (seen.has(ev.id)) continue; seen.add(ev.id);
+    const d = ev.data || {};
+    if (ev.type === "request.created" && (ev.from !== "intell" || !live) && !tickets.some(t => t.id === d.ref)) {
+      const via = ev.from === "switchboard" ? "Switchboard" : ev.from === "playbook" ? "Playbook" : null;
+      tickets.unshift({id:d.ref, msg:d.summary, room:d.room || d.location || "?", at:ev.at, done:false, via, sources:d.sources || [], pri:/^P[1-4]$/.test(d.priority) ? d.priority : null,
+        d:{department:d.department, urgency:PRI_URG[d.priority] || d.priority || "normal", language:d.language || "en", category:d.category || "general", needs_human:false, confidence:1, reason:via ? "Sent by " + via + "." : ""}});
+      changed = true;
+    }
+    if (ev.type === "request.accepted") { const t = tickets.find(x => x.id === d.ref); if (t) { t.pb = d.ticket; changed = true; } }
+    if (ev.type === "request.status" && ev.from === "playbook") { const t = tickets.find(x => x.id === d.ref);
+      if (t) { t.pbStatus = d.status;
+        if (d.status === "resolved" && !t.done) { t.done = true; t.fix = d.note; if (live && !t.via) bubble("h", resolvedMsg(t), "The Halcyon · Ref " + t.id + " · resolved in Playbook " + (d.ticket || "")); }
+        if (d.status !== "resolved" && t.done) t.done = false;
+        changed = true; } }
+    if (ev.type === "request.status" && ev.from === "intell" && !live) { const t = tickets.find(x => x.id === d.ref); if (t) { t.done = d.status === "resolved"; changed = true; } }
+  }
+  return changed;
+}
+
+function submit(msg, room, at, share = true){
   const d = route(msg);
   const tk = {id: refFor(d), msg, room, d, done:false, at: at || Date.now()};
   tickets.unshift(tk); last = tk;
+  if (share) HB.emit("request.created", "intell", {ref:tk.id, room:room && room !== "?" ? room : null, location:room && room !== "?" ? "Room " + room : "", summary:msg, department:d.department, priority:d.urgency, language:d.language, category:d.category});
   return tk;
 }
 
@@ -309,6 +348,7 @@ function renderBoard(flash){
   $("kpis").innerHTML = `<div class="kpi"><b>${open.length}</b><span>Open requests</span></div>
     <div class="kpi"><b>${tickets.filter(t => t.done).length}</b><span>Completed</span></div>
     <div class="kpi ${open.some(t => t.d.urgency === "emergency") ? "em" : ""}"><b>${open.filter(t => t.d.urgency === "emergency").length}</b><span>Emergencies</span></div>`;
+  const nb = HB.read().length; $("linkd").textContent = `Linked with Playbook and Switchboard · ${nb} shared update${nb === 1 ? "" : "s"}`;
   $("board").innerHTML = Object.entries(LANES).map(([k, L]) => {
     const list = tickets.filter(t => t.d.department === k), n = list.filter(t => !t.done).length;
     return `<div class="lane ${flash === k ? "flash" : ""}">
@@ -316,7 +356,8 @@ function renderBoard(flash){
       ${list.length ? list.map(t => `<div class="ticket ${t.d.urgency === "emergency" ? "em" : ""} ${t.done ? "done" : ""}">
         <div class="trow"><span>Room ${esc(t.room || "?")} · ${esc(t.id)}</span><span>${ago(t.at)}</span></div>
         <div class="t">${esc(t.msg)}</div>
-        <div class="tmeta"><span class="pill ${esc(t.d.urgency)}">${esc(t.d.urgency)}</span>${t.d.language === "es" ? '<span class="pill">ES</span>' : ""}
+        ${t.fix ? `<div class="fixnote">Fixed in Playbook: ${esc(String(t.fix).replace(/^Followed the suggested fix:\s*/, "").slice(0, 90))}</div>` : ""}
+        <div class="tmeta"><span class="pill ${esc(t.d.urgency)}">${esc(t.pri || t.d.urgency)}</span>${t.d.language === "es" ? '<span class="pill">ES</span>' : ""}${t.via ? `<span class="pill via">via ${esc(t.via)}</span>` : ""}${t.pb ? `<span class="pill via">Playbook ${esc(t.pb)}${t.pbStatus === "resolved" ? " · resolved" : t.pbStatus === "in_progress" ? " · in progress" : ""}</span>` : ""}
         <button class="tbtn" data-id="${esc(t.id)}">${t.done ? "Reopen" : "Mark done"}</button></div></div>`).join("") : '<div class="empty">All clear</div>'}
     </div>`;
   }).join("");
@@ -355,7 +396,10 @@ $("chips").addEventListener("click", e => { const c = e.target.closest(".chip");
 $("send").addEventListener("click", send);
 $("msg").addEventListener("input", () => $("err").textContent = "");
 $("msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
-$("board").addEventListener("click", e => { const b = e.target.closest(".tbtn"); if (!b) return; const t = tickets.find(x => x.id === b.dataset.id); if (t) { t.done = !t.done; renderBoard(); } });
+$("board").addEventListener("click", e => { const b = e.target.closest(".tbtn"); if (!b) return; const t = tickets.find(x => x.id === b.dataset.id);
+  if (t) { t.done = !t.done; HB.emit("request.status", "intell", {ref:t.id, status:t.done ? "resolved" : "open", team:t.d.department}); renderBoard(); } });
+$("clearLinked").addEventListener("click", () => { try { ["halcyon_bus_v1", "pb3_tickets", "pb3_results"].forEach(k => localStorage.removeItem(k)); } catch(e){} seed(); });
+HB.on(() => { if (busIn(true)) renderBoard(); });
 $("reset").addEventListener("click", () => { seed(); });
 
 const now = new Date(), h = now.getHours();
@@ -369,8 +413,9 @@ function seed(){
   const t = Date.now();
   [["The bedside lamp bulb is out","908",t-34*60000],["Could you book us a dinner reservation for 8pm?","1511",t-21*60000],
    ["Need extra pillows and a blanket","702",t-12*60000],["The TV remote isn't working","1204",t-2*60000]]
-    .forEach(([m, r, at]) => submit(m, r, at));
+    .forEach(([m, r, at]) => submit(m, r, at, false));
   tickets[3].done = true; last = tickets[0];
+  seen = new Set(); busIn(false); tickets.sort((a, b) => b.at - a.at);
   bubble("g", last.msg); bubble("h", reply(last.d, last.room), "The Halcyon · Ref " + last.id);
   renderDecision(); renderBoard();
 }
